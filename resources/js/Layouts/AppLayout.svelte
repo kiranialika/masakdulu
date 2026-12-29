@@ -1,0 +1,59 @@
+<script>
+    import { Link, page, router } from '@inertiajs/svelte';
+    let { children } = $props();
+    const user = $derived(page.props.auth?.user);
+    const flash = $derived(page.props.flash?.success);
+    const url = $derived(page.url);
+    const nav = [
+        { href: '/dashboard', label: 'Beranda' },
+        { href: '/pantry', label: 'Stok Dapur' },
+        { href: '/recipes', label: 'Resep' },
+        { href: '/shopping', label: 'Belanja' },
+    ];
+</script>
+
+<div class="min-h-screen bg-emerald-50 text-slate-800">
+    <header class="sticky top-0 z-10 border-b border-emerald-100 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+            <Link href={user ? '/dashboard' : '/'} class="flex items-center gap-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-lg font-black text-white">M</span>
+                <span class="leading-tight">
+                    <span class="block font-extrabold text-emerald-800">MasakDulu</span>
+                    <span class="block text-[11px] text-slate-500">Cek dapur dulu, baru belanja</span>
+                </span>
+            </Link>
+            {#if user}
+                <div class="flex items-center gap-3 text-sm">
+                    <span class="hidden text-slate-600 sm:block">Halo, <b>{user.name}</b></span>
+                    {#if user.role === 'admin'}
+                        <Link href="/admin" class="rounded-lg bg-amber-100 px-3 py-1.5 font-semibold text-amber-800">Admin</Link>
+                    {/if}
+                    <button onclick={() => router.post('/logout')} class="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold text-slate-700">Keluar</button>
+                </div>
+            {:else}
+                <div class="flex gap-2 text-sm">
+                    <Link href="/login" class="rounded-lg px-3 py-1.5 font-semibold text-emerald-700">Masuk</Link>
+                    <Link href="/register" class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white">Daftar</Link>
+                </div>
+            {/if}
+        </div>
+        {#if user}
+            <nav class="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2">
+                {#each nav as item}
+                    <Link href={item.href} class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold {url.startsWith(item.href) ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800'}">{item.label}</Link>
+                {/each}
+            </nav>
+        {/if}
+    </header>
+
+    <main class="mx-auto max-w-5xl px-4 py-6">
+        {#if flash}
+            <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-100 px-4 py-3 text-sm font-medium text-emerald-900">{flash}</div>
+        {/if}
+        {@render children()}
+    </main>
+
+    <footer class="mx-auto max-w-5xl px-4 pb-8 text-center text-xs text-slate-500">
+        MasakDulu — mengurangi bahan makanan terbuang dari dapur rumah. Tanggal kedaluwarsa berasal dari input pengguna.
+    </footer>
+</div>
