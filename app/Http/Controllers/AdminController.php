@@ -71,6 +71,9 @@ class AdminController extends Controller
             'category' => ['required', 'string', 'max:50'],
             'default_unit' => ['required', 'string', 'max:30'],
             'estimated_price' => ['required', 'integer', 'min:0'],
+            'shelf_life_days' => ['required', 'integer', 'min:1', 'max:365'],
+        ], [], [
+            'shelf_life_days' => 'perkiraan umur simpan (hari)',
         ]);
         Ingredient::create($data);
         return back()->with('success', 'Bahan katalog ditambahkan.');

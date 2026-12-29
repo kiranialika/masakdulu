@@ -15,11 +15,16 @@ Karya untuk Traspac Competition 2027, bidang Web/Mobile Apps, tema Lingkungan.
 - **Stok Dapur** — catat bahan, jumlah, satuan, lokasi simpan, dan tanggal
   kedaluwarsa. Status otomatis: **Segar** (kedaluwarsa > 2 hari),
   **Perhatian** (0–2 hari), **Kedaluwarsa** (sudah lewat). Ada tambah cepat
-  dari katalog 32 bahan umum Indonesia.
+  dari katalog 32 bahan umum Indonesia: tanggal kedaluwarsa terisi otomatis
+  dari perkiraan umur simpan per jenis bahan (mis. bayam/kangkung ±3 hari,
+  ayam/ikan segar ±2 hari, telur ±14 hari, beras/bumbu kering ±90–180 hari)
+  dan tetap bisa diubah pengguna.
 - **Masak Sekarang** — rekomendasi resep teratas di dashboard berdasarkan
   kecocokan bahan dan urgensi kedaluwarsa.
-- **Resep** — 20 resep Indonesia sederhana dengan persen kecocokan terhadap
-  stokmu, tanda bahan tersedia/kurang, dan langkah masak.
+- **Resep** — 20 resep Indonesia sederhana dengan foto makanan, persen
+  kecocokan terhadap stokmu, tanda bahan tersedia/kurang, dan langkah masak.
+  Foto disimpan lokal di `public/images/recipes/` (sumber bebas pakai
+  Unsplash dan Wikimedia Commons), jadi tidak bergantung hotlink.
 - **Sudah Masak Ini** — stok bahan yang terpakai berkurang otomatis dan
   dampak tercatat: bahan terselamatkan dan estimasi rupiah hemat.
 - **Daftar Belanja** — bahan yang kurang dari resep pilihan masuk daftar
@@ -42,8 +47,12 @@ dikelola admin.
 
 ## Batas jujur
 
-- Tanggal kedaluwarsa berasal dari input pengguna; aplikasi tidak mendeteksi
-  kesegaran bahan dari kamera.
+- Perkiraan umur simpan per jenis bahan hanya pengingat agar bahan tidak
+  terbuang, bukan jaminan keamanan pangan. Untuk bahan kemasan, pakai
+  tanggal kedaluwarsa yang tercetak di kemasan; untuk bahan segar,
+  sesuaikan tanggal perkiraan dengan kondisi bahan dan tetap cek bau serta
+  teksturnya sebelum memasak. Aplikasi tidak mendeteksi kesegaran bahan
+  dari kamera.
 - Estimasi hemat dihitung dari estimasi harga bahan yang tercatat, bukan
   harga pasar real-time.
 - Resep adalah resep rumahan umum dari database aplikasi.

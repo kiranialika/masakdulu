@@ -6,11 +6,13 @@
 </script>
 
 <AppLayout>
-    <Link href="/recipes" class="text-sm font-bold text-emerald-700">← Semua resep</Link>
-    <div class="mt-3 rounded-3xl bg-white p-6 shadow-sm">
+    <Link href="/recipes" class="text-sm font-bold text-sky-700">← Semua resep</Link>
+    <div class="mt-3 overflow-hidden rounded-3xl bg-white shadow-[0_12px_32px_rgba(2,132,199,0.10)]">
+        {#if recipe.image_url}<img src={recipe.image_url} alt={recipe.title} class="h-56 w-full object-cover sm:h-72" />{/if}
+        <div class="p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-3xl font-black text-emerald-900">{recipe.title}</h1>
+                <h1 class="text-3xl font-black text-slate-900">{recipe.title}</h1>
                 <p class="mt-1 text-slate-600">{recipe.description}</p>
                 <p class="mt-2 text-sm font-semibold text-slate-500">{recipe.cooking_minutes} menit · {recipe.servings} porsi · {recipe.category}</p>
             </div>
@@ -20,9 +22,9 @@
         <h2 class="mt-6 font-extrabold">Bahan</h2>
         <ul class="mt-3 space-y-2">
             {#each recipe.available_ingredients as ing}
-                <li class="flex justify-between rounded-xl bg-emerald-50 px-4 py-2 text-sm">
+                <li class="flex justify-between rounded-xl bg-sky-50 px-4 py-2 text-sm">
                     <span><b>{ing.name}</b> · {ing.quantity} {ing.unit}{ing.is_optional ? ' (opsional)' : ''}</span>
-                    <span class="font-bold text-emerald-700">Tersedia{ing.days_left <= 2 ? ` · ${ing.days_left} hari lagi` : ''}</span>
+                    <span class="font-bold text-sky-700">Tersedia{ing.days_left <= 2 ? ` · ${ing.days_left} hari lagi` : ''}</span>
                 </li>
             {/each}
             {#each recipe.missing_ingredients as ing}
@@ -45,5 +47,6 @@
             {/if}
         </div>
         <p class="mt-3 text-xs text-slate-500">Menekan "Sudah Masak Ini" mengurangi stok bahan yang cocok dan mencatat dampak hematmu.</p>
+        </div>
     </div>
 </AppLayout>

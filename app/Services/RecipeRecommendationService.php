@@ -66,6 +66,7 @@ class RecipeRecommendationService
                 'category' => $recipe->category,
                 'cooking_minutes' => $recipe->cooking_minutes,
                 'servings' => $recipe->servings,
+                'image_url' => $recipe->image_url,
                 'match_percent' => $matchPercent,
                 'score' => $score,
                 'available_ingredients' => $available,

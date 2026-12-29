@@ -7,6 +7,7 @@ use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,30 +22,32 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Pengguna Demo', 'password' => Hash::make('password'), 'role' => 'user']
         );
 
-        // [nama, kategori, satuan, estimasi harga per satuan (Rp)]
+        // [nama, kategori, satuan, estimasi harga per satuan (Rp), perkiraan umur simpan (hari)]
+        // Umur simpan adalah perkiraan pengingat, bukan jaminan keamanan;
+        // bahan kemasan tetap mengikuti tanggal kedaluwarsa di kemasan.
         $ingredientData = [
-            ['Beras', 'Pokok', 'kg', 14000], ['Telur', 'Protein', 'butir', 2500],
-            ['Ayam', 'Protein', 'potong', 12000], ['Tempe', 'Protein', 'papan', 6000],
-            ['Tahu', 'Protein', 'buah', 1500], ['Ikan Kembung', 'Protein', 'ekor', 10000],
-            ['Bayam', 'Sayur', 'ikat', 4000], ['Kangkung', 'Sayur', 'ikat', 3500],
-            ['Wortel', 'Sayur', 'buah', 3000], ['Kentang', 'Sayur', 'buah', 4000],
-            ['Buncis', 'Sayur', 'genggam', 5000], ['Kol', 'Sayur', 'buah', 8000],
-            ['Tomat', 'Sayur', 'buah', 2500], ['Jagung', 'Sayur', 'buah', 5000],
-            ['Bawang Merah', 'Bumbu', 'siung', 800], ['Bawang Putih', 'Bumbu', 'siung', 700],
-            ['Cabai Merah', 'Bumbu', 'buah', 600], ['Cabai Rawit', 'Bumbu', 'buah', 400],
-            ['Garam', 'Bumbu', 'sdt', 200], ['Gula Pasir', 'Bumbu', 'sdm', 400],
-            ['Minyak Goreng', 'Bumbu', 'sdm', 500], ['Kecap Manis', 'Bumbu', 'sdm', 700],
-            ['Terasi', 'Bumbu', 'sdt', 1000], ['Lada Bubuk', 'Bumbu', 'sdt', 800],
-            ['Tepung Terigu', 'Pokok', 'sdm', 400], ['Mie Kering', 'Pokok', 'keping', 3500],
-            ['Santan', 'Bumbu', 'bungkus', 4000], ['Daun Salam', 'Bumbu', 'lembar', 300],
-            ['Lengkuas', 'Bumbu', 'ruas', 1500], ['Asam Jawa', 'Bumbu', 'sdm', 1000],
-            ['Susu', 'Minuman', 'gelas', 6000], ['Roti Tawar', 'Pokok', 'lembar', 2000],
+            ['Beras', 'Pokok', 'kg', 14000, 90], ['Telur', 'Protein', 'butir', 2500, 14],
+            ['Ayam', 'Protein', 'potong', 12000, 2], ['Tempe', 'Protein', 'papan', 6000, 3],
+            ['Tahu', 'Protein', 'buah', 1500, 3], ['Ikan Kembung', 'Protein', 'ekor', 10000, 2],
+            ['Bayam', 'Sayur', 'ikat', 4000, 3], ['Kangkung', 'Sayur', 'ikat', 3500, 3],
+            ['Wortel', 'Sayur', 'buah', 3000, 14], ['Kentang', 'Sayur', 'buah', 4000, 14],
+            ['Buncis', 'Sayur', 'genggam', 5000, 7], ['Kol', 'Sayur', 'buah', 8000, 7],
+            ['Tomat', 'Sayur', 'buah', 2500, 7], ['Jagung', 'Sayur', 'buah', 5000, 5],
+            ['Bawang Merah', 'Bumbu', 'siung', 800, 30], ['Bawang Putih', 'Bumbu', 'siung', 700, 30],
+            ['Cabai Merah', 'Bumbu', 'buah', 600, 7], ['Cabai Rawit', 'Bumbu', 'buah', 400, 7],
+            ['Garam', 'Bumbu', 'sdt', 200, 180], ['Gula Pasir', 'Bumbu', 'sdm', 400, 180],
+            ['Minyak Goreng', 'Bumbu', 'sdm', 500, 90], ['Kecap Manis', 'Bumbu', 'sdm', 700, 90],
+            ['Terasi', 'Bumbu', 'sdt', 1000, 90], ['Lada Bubuk', 'Bumbu', 'sdt', 800, 180],
+            ['Tepung Terigu', 'Pokok', 'sdm', 400, 90], ['Mie Kering', 'Pokok', 'keping', 3500, 90],
+            ['Santan', 'Bumbu', 'bungkus', 4000, 90], ['Daun Salam', 'Bumbu', 'lembar', 300, 14],
+            ['Lengkuas', 'Bumbu', 'ruas', 1500, 14], ['Asam Jawa', 'Bumbu', 'sdm', 1000, 90],
+            ['Susu', 'Minuman', 'gelas', 6000, 7], ['Roti Tawar', 'Pokok', 'lembar', 2000, 5],
         ];
         $ingredients = [];
-        foreach ($ingredientData as [$name, $category, $unit, $price]) {
+        foreach ($ingredientData as [$name, $category, $unit, $price, $shelfLifeDays]) {
             $ingredients[$name] = Ingredient::updateOrCreate(
                 ['name' => $name],
-                ['category' => $category, 'default_unit' => $unit, 'estimated_price' => $price]
+                ['category' => $category, 'default_unit' => $unit, 'estimated_price' => $price, 'shelf_life_days' => $shelfLifeDays]
             );
         }
 
@@ -116,7 +119,9 @@ class DatabaseSeeder extends Seeder
             $recipe = Recipe::updateOrCreate(
                 ['title' => $title],
                 ['category' => $category, 'cooking_minutes' => $minutes, 'servings' => $servings,
-                 'description' => $description, 'instructions' => $instructions]
+                 'description' => $description, 'instructions' => $instructions,
+                 // Foto lokal di public/images/recipes (Unsplash/Wikimedia Commons, bebas pakai).
+                 'image_url' => '/images/recipes/'.Str::slug($title).'.jpg']
             );
             $recipe->ingredients()->delete();
             foreach ($needs as [$name, $qty, $optional]) {

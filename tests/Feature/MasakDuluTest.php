@@ -129,4 +129,54 @@ class MasakDuluTest extends TestCase
     {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
+
+    public function test_seeded_templates_carry_shelf_life_per_ingredient(): void
+    {
+        $this->seed();
+
+        // Template tambah cepat mengambil nilai ini untuk mengisi tanggal
+        // kedaluwarsa otomatis (hari ini + shelf_life_days).
+        $this->assertSame(3, Ingredient::where('name', 'Bayam')->value('shelf_life_days'));
+        $this->assertSame(3, Ingredient::where('name', 'Kangkung')->value('shelf_life_days'));
+        $this->assertSame(2, Ingredient::where('name', 'Ayam')->value('shelf_life_days'));
+        $this->assertSame(14, Ingredient::where('name', 'Telur')->value('shelf_life_days'));
+        $this->assertSame(90, Ingredient::where('name', 'Beras')->value('shelf_life_days'));
+        $this->assertSame(32, Ingredient::count());
+        $this->assertSame(0, Ingredient::where('shelf_life_days', '<', 1)->count());
+
+        // Setiap resep ter-seed punya foto lokal yang benar-benar ada.
+        $this->assertSame(20, Recipe::count());
+        foreach (Recipe::all() as $recipe) {
+            $this->assertNotEmpty($recipe->image_url, $recipe->title);
+            $this->assertFileExists(public_path(ltrim($recipe->image_url, '/')), $recipe->title);
+        }
+    }
+
+    public function test_admin_can_store_ingredient_with_shelf_life(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post(route('admin.ingredients.store'), [
+            'name' => 'Sawi Hijau', 'category' => 'Sayur', 'default_unit' => 'ikat',
+            'estimated_price' => 4000, 'shelf_life_days' => 3,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('ingredients', ['name' => 'Sawi Hijau', 'shelf_life_days' => 3]);
+    }
+
+    public function test_admin_shelf_life_must_be_between_1_and_365(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $base = ['category' => 'Sayur', 'default_unit' => 'ikat', 'estimated_price' => 4000];
+
+        $this->actingAs($admin)->post(route('admin.ingredients.store'),
+            [...$base, 'name' => 'Bahan Nol Hari', 'shelf_life_days' => 0])
+            ->assertSessionHasErrors('shelf_life_days');
+        $this->actingAs($admin)->post(route('admin.ingredients.store'),
+            [...$base, 'name' => 'Bahan Setahun Lebih', 'shelf_life_days' => 366])
+            ->assertSessionHasErrors('shelf_life_days');
+
+        $this->assertDatabaseMissing('ingredients', ['name' => 'Bahan Nol Hari']);
+        $this->assertDatabaseMissing('ingredients', ['name' => 'Bahan Setahun Lebih']);
+    }
 }
