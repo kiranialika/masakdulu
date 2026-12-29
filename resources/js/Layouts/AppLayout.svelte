@@ -1,6 +1,6 @@
 <script>
     import { Link, page, router } from '@inertiajs/svelte';
-    let { children } = $props();
+    let { children, footer = true } = $props();
     const user = $derived(page.props.auth?.user);
     const flash = $derived(page.props.flash?.success);
     const url = $derived(page.url);
@@ -53,7 +53,9 @@
         {@render children()}
     </main>
 
-    <footer class="mx-auto max-w-5xl px-4 pb-8 text-center text-xs text-slate-500">
-        MasakDulu — mengurangi bahan makanan terbuang dari dapur rumah. Tanggal kedaluwarsa berasal dari input pengguna.
-    </footer>
+    {#if footer}
+        <footer class="mx-auto max-w-5xl px-4 pb-8 text-center text-xs text-slate-500">
+            MasakDulu — mengurangi bahan makanan terbuang dari dapur rumah. Tanggal kedaluwarsa berasal dari input pengguna.
+        </footer>
+    {/if}
 </div>
